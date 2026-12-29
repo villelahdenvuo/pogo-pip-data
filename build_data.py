@@ -9,6 +9,7 @@ Sources (fetched over HTTPS unless already in the cache dir):
   - PokémonDB GO Pokédex (each species' XXL height ceiling, for showcase scores)
 """
 import argparse
+import datetime
 import http.client
 import json
 import math
@@ -294,7 +295,16 @@ def raid_table(gm, gmpm, top=30):
     return out, every
 
 
-EXTRA_DMAX = {"zacian_hero", "zamazenta_hero"}
+# Dynamax Pokémon the game master doesn't mark, and the day each came out: listed from then on.
+EXTRA_DMAX = {
+    "zacian_hero": "2025-01-01", "zamazenta_hero": "2025-01-01",
+    "uxie": "2026-10-24", "mesprit": "2026-10-24", "azelf": "2026-10-24",
+    "dialga": "2026-11-06", "palkia": "2026-11-06",
+    "meltan": "2026-11-09", "melmetal": "2026-11-09", "regidrago": "2026-11-09",
+    "sandshrew_alolan": "2026-12-21", "sandslash_alolan": "2026-12-21",
+    "slowpoke": "2027-01-11", "slowbro": "2027-01-11", "slowking": "2027-01-11",
+    "mareanie": "2027-01-18", "toxapex": "2027-01-18",
+}
 
 
 def max_table(gm, gmpm):
@@ -345,11 +355,13 @@ def max_table(gm, gmpm):
             tier.setdefault(form, ps["breadTierGroup"])
             tier.setdefault(ps["pokemonId"].lower(), ps["breadTierGroup"])
     cpm40 = 0.7903001
+    today = datetime.date.today().isoformat()
+    extra = {sid for sid, out in EXTRA_DMAX.items() if out <= today}
     rows = []
     for p in gm["pokemon"]:
         sid = p["speciesId"]
         # The scaling list only has those that needed their own model scale; add known others.
-        if not p.get("released") or (sid not in dmax and sid not in gmax and sid not in EXTRA_DMAX):
+        if not p.get("released") or (sid not in dmax and sid not in gmax and sid not in extra):
             continue
         b = p["baseStats"]
         fast = []
